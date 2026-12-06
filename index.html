@@ -7,7 +7,419 @@
   <meta name="description" content="Mein persönlicher Game Hub: alle selbst programmierten Spiele und Websites an einem Ort.">
   <meta name="theme-color" content="#0a0b0f">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%237c5cff'/%3E%3Cstop offset='1' stop-color='%233b82f6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E%3Cpath d='M9 12h14v8H9z' fill='none' stroke='white' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="style.css">
+  <style>
+/* =========================================================
+   GAME HUB – style.css
+   Aufbau:
+   1. Design-Variablen   2. Reset & Basis   3. Layout
+   4. Navigation         5. Buttons         6. Hero
+   7. Toolbar & Filter   8. Projektkarten   9. Leerer Zustand
+   10. Über & Footer     11. Dialoge & Formulare
+   12. Admin-Dashboard   13. Toasts         14. Responsive
+   15. Reduzierte Bewegung
+   ========================================================= */
+
+/* ---------- 1. Design-Variablen ---------- */
+:root {
+  --bg: #0a0b0f;
+  --bg-alt: #0e1015;
+  --surface: #14161e;
+  --surface-2: #1b1e29;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+
+  --text: #e9ebf3;
+  --muted: #8d92a6;
+
+  --accent: #7c5cff;
+  --accent-2: #3b82f6;
+  --grad: linear-gradient(135deg, var(--accent), var(--accent-2));
+  --glow: rgba(124, 92, 255, 0.35);
+
+  --danger: #ff5d73;
+  --success: #3ddc97;
+
+  --radius: 16px;
+  --radius-sm: 10px;
+  --nav-h: 68px;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --font: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* ---------- 2. Reset & Basis ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--nav-h) + 12px); }
+body {
+  margin: 0;
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+main { flex: 1; }
+img { max-width: 100%; display: block; }
+a { color: inherit; text-decoration: none; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+h1, h2, h3, p { margin: 0; }
+[hidden] { display: none !important; }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+
+.muted { color: var(--muted); }
+.grad-text {
+  background: var(--grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.skip-link {
+  position: absolute; left: 16px; top: -60px; z-index: 200;
+  background: var(--accent); color: #fff; padding: 10px 16px; border-radius: 8px;
+  transition: top 0.2s;
+}
+.skip-link:focus { top: 12px; }
+
+/* ---------- 3. Layout ---------- */
+.container { width: min(1180px, 100% - 40px); margin-inline: auto; }
+.section { padding: 88px 0; }
+.section-alt { background: var(--bg-alt); border-block: 1px solid var(--border); }
+.section-head { margin-bottom: 32px; }
+.section-head h2, .about h2, .dash h2 { font-size: clamp(1.7rem, 3vw, 2.3rem); letter-spacing: -0.02em; line-height: 1.2; }
+.eyebrow {
+  font-size: 0.78rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.14em;
+  color: var(--accent); margin-bottom: 10px;
+}
+
+/* ---------- 4. Navigation ---------- */
+.nav {
+  position: sticky; top: 0; z-index: 100; height: var(--nav-h);
+  background: rgba(10, 11, 15, 0.72);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
+}
+.nav-inner { height: 100%; display: flex; align-items: center; gap: 28px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -0.01em; }
+.brand-mark {
+  width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center;
+  background: var(--grad); color: #fff; box-shadow: 0 6px 20px var(--glow);
+  transition: transform 0.3s var(--ease);
+}
+.brand:hover .brand-mark { transform: rotate(-8deg) scale(1.06); }
+.nav-links { display: flex; gap: 6px; margin-left: 12px; }
+.nav-links a {
+  position: relative; padding: 8px 14px; border-radius: 999px; color: var(--muted); font-size: 0.95rem;
+  transition: color 0.2s, background 0.2s;
+}
+.nav-links a:hover { color: var(--text); background: rgba(255, 255, 255, 0.05); }
+.nav-admin { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+
+.burger {
+  display: none; margin-left: auto; width: 42px; height: 42px; border-radius: 10px;
+  background: transparent; border: 1px solid var(--border); flex-direction: column;
+  justify-content: center; align-items: center; gap: 5px;
+}
+.burger span { width: 18px; height: 2px; background: var(--text); border-radius: 2px; transition: transform 0.3s var(--ease), opacity 0.2s; }
+body.nav-open .burger span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+body.nav-open .burger span:nth-child(2) { opacity: 0; }
+body.nav-open .burger span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+/* ---------- 5. Buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 11px 20px; border-radius: 999px; border: 1px solid transparent;
+  font-weight: 600; font-size: 0.93rem; line-height: 1.2; white-space: nowrap;
+  transition: transform 0.2s var(--ease), box-shadow 0.25s, background 0.2s, border-color 0.2s;
+}
+.btn:hover { transform: translateY(-2px); }
+.btn:active { transform: translateY(0); }
+.btn svg { flex: none; }
+.btn-primary { background: var(--grad); color: #fff; box-shadow: 0 8px 24px var(--glow); }
+.btn-primary:hover { box-shadow: 0 12px 30px rgba(124, 92, 255, 0.5); }
+.btn-ghost { background: rgba(255, 255, 255, 0.04); border-color: var(--border); color: var(--text); }
+.btn-ghost:hover { background: rgba(255, 255, 255, 0.08); border-color: var(--border-strong); }
+.btn-outline { background: transparent; border-color: var(--border-strong); color: var(--text); }
+.btn-outline:hover { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(124, 92, 255, 0.15); }
+.btn-danger { background: var(--danger); color: #fff; }
+.btn-sm { padding: 8px 14px; font-size: 0.85rem; cursor: pointer; }
+
+.icon-btn {
+  width: 36px; height: 36px; border-radius: 10px; display: inline-grid; place-items: center;
+  background: transparent; border: 1px solid var(--border); color: var(--muted);
+  transition: color 0.2s, border-color 0.2s, background 0.2s;
+}
+.icon-btn:hover { color: var(--text); border-color: var(--border-strong); background: rgba(255, 255, 255, 0.05); }
+.icon-btn.danger:hover { color: var(--danger); border-color: rgba(255, 93, 115, 0.5); background: rgba(255, 93, 115, 0.08); }
+
+/* ---------- 6. Hero ---------- */
+.hero { position: relative; overflow: hidden; padding: 120px 0 96px; }
+.hero-bg { position: absolute; inset: 0; pointer-events: none; }
+.hero-bg::before {
+  content: ""; position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 70% 70% at 50% 30%, #000 20%, transparent 75%);
+  -webkit-mask-image: radial-gradient(ellipse 70% 70% at 50% 30%, #000 20%, transparent 75%);
+}
+.orb { position: absolute; border-radius: 50%; filter: blur(90px); opacity: 0.5; animation: float 14s ease-in-out infinite; }
+.orb-1 { width: 420px; height: 420px; background: var(--accent); top: -140px; left: 8%; }
+.orb-2 { width: 360px; height: 360px; background: var(--accent-2); top: 40px; right: 6%; animation-delay: -6s; opacity: 0.35; }
+@keyframes float { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(30px, 24px); } }
+
+.hero-inner { position: relative; text-align: center; max-width: 820px; }
+.hero-inner > * { animation: rise 0.8s var(--ease) both; }
+.hero-inner > *:nth-child(2) { animation-delay: 0.08s; }
+.hero-inner > *:nth-child(3) { animation-delay: 0.16s; }
+.hero-inner > *:nth-child(4) { animation-delay: 0.24s; }
+.hero-inner > *:nth-child(5) { animation-delay: 0.32s; }
+@keyframes rise { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
+
+.hero h1 { font-size: clamp(2.4rem, 6vw, 4.2rem); line-height: 1.08; letter-spacing: -0.03em; font-weight: 800; }
+.hero-lead { margin: 22px auto 0; max-width: 580px; color: var(--muted); font-size: 1.1rem; }
+.hero-cta { margin-top: 34px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.hero-stats { margin: 56px auto 0; display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+.hero-stats > div {
+  min-width: 150px; padding: 16px 22px; border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border);
+}
+.hero-stats dt { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; }
+.hero-stats dd { margin: 2px 0 0; font-size: 1.7rem; font-weight: 700; }
+
+/* ---------- 7. Toolbar & Filter ---------- */
+.toolbar { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-bottom: 14px; }
+.search {
+  flex: 1 1 280px; max-width: 380px; display: flex; align-items: center; gap: 10px; padding: 0 16px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 999px; color: var(--muted);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.search:focus-within { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(124, 92, 255, 0.15); color: var(--text); }
+.search input { flex: 1; min-width: 0; height: 46px; background: transparent; border: 0; outline: 0; color: var(--text); }
+.search input::placeholder { color: var(--muted); }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  padding: 9px 16px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border);
+  color: var(--muted); font-size: 0.88rem; font-weight: 500;
+  transition: color 0.2s, border-color 0.2s, background 0.2s, transform 0.2s var(--ease);
+}
+.chip:hover { color: var(--text); border-color: var(--border-strong); transform: translateY(-1px); }
+.chip.is-active { color: #fff; background: var(--grad); border-color: transparent; box-shadow: 0 6px 18px var(--glow); }
+.result-count { color: var(--muted); font-size: 0.88rem; margin: 6px 0 22px; min-height: 1.4em; }
+
+/* ---------- 8. Projektkarten ---------- */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 24px; }
+
+.card {
+  --mx: 50%; --my: 50%;
+  position: relative; display: flex; flex-direction: column; overflow: hidden;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  transition: transform 0.35s var(--ease), border-color 0.3s, box-shadow 0.35s;
+  animation: rise 0.6s var(--ease) both; animation-delay: calc(var(--i, 0) * 60ms);
+}
+.card::before {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0;
+  background: radial-gradient(380px circle at var(--mx) var(--my), rgba(124, 92, 255, 0.16), transparent 45%);
+  transition: opacity 0.3s;
+}
+a.card:hover, a.card:focus-visible {
+  transform: translateY(-6px); border-color: rgba(124, 92, 255, 0.55);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(124, 92, 255, 0.25);
+}
+a.card:hover::before { opacity: 1; }
+
+.card-media { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: var(--surface-2); }
+.card-media img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s var(--ease); }
+a.card:hover .card-media img { transform: scale(1.06); }
+.card-media::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(20, 22, 30, 0.85), transparent 55%);
+}
+.badge {
+  position: absolute; z-index: 2; top: 12px; left: 12px; padding: 5px 12px; border-radius: 999px;
+  font-size: 0.74rem; font-weight: 600; letter-spacing: 0.02em;
+  background: rgba(10, 11, 15, 0.7); border: 1px solid var(--border-strong);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+}
+.card-body { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.card-body h3 { font-size: 1.15rem; letter-spacing: -0.01em; }
+.card-body p { color: var(--muted); font-size: 0.93rem; flex: 1; }
+.card-foot { margin-top: 10px; display: flex; align-items: center; justify-content: space-between; font-size: 0.88rem; font-weight: 600; }
+.card-open { display: inline-flex; align-items: center; gap: 6px; color: var(--accent); }
+.card-open svg { transition: transform 0.3s var(--ease); }
+a.card:hover .card-open svg { transform: translateX(5px); }
+.card-soon { color: var(--muted); font-weight: 500; }
+
+/* ---------- 9. Leerer Zustand ---------- */
+.empty { text-align: center; padding: 64px 20px; border: 1px dashed var(--border-strong); border-radius: var(--radius); }
+.empty-icon { width: 64px; height: 64px; margin: 0 auto 16px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); color: var(--accent); }
+.empty h3 { font-size: 1.2rem; margin-bottom: 6px; }
+.empty p { color: var(--muted); margin-bottom: 20px; }
+
+/* ---------- 10. Über & Footer ---------- */
+.about { display: grid; grid-template-columns: 1fr 1.4fr; gap: 48px; align-items: start; }
+.about-text { color: var(--muted); font-size: 1.05rem; }
+.footer { border-top: 1px solid var(--border); padding: 28px 0; font-size: 0.88rem; }
+.footer-inner { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+/* ---------- 11. Dialoge & Formulare ---------- */
+dialog {
+  width: min(560px, calc(100% - 32px)); max-height: calc(100vh - 32px); padding: 0; overflow: auto;
+  background: var(--surface); color: var(--text); border: 1px solid var(--border-strong);
+  border-radius: 20px; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+}
+dialog[open] { animation: pop 0.3s var(--ease); }
+dialog::backdrop { background: rgba(5, 6, 9, 0.7); backdrop-filter: blur(4px); animation: fade 0.25s; }
+@keyframes pop { from { opacity: 0; transform: translateY(14px) scale(0.97); } to { opacity: 1; transform: none; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+#confirm-dialog { width: min(420px, calc(100% - 32px)); }
+
+.dialog-form { padding: 26px; display: flex; flex-direction: column; gap: 18px; }
+.dialog-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.dialog-head h2 { font-size: 1.35rem; letter-spacing: -0.01em; }
+.dialog-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 6px; }
+
+.field { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+label { font-size: 0.86rem; font-weight: 600; }
+input[type="text"], input[type="password"], input[type="search"], textarea {
+  width: 100%; padding: 12px 14px; border-radius: var(--radius-sm);
+  background: var(--bg); border: 1px solid var(--border); color: var(--text); outline: 0;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+textarea { resize: vertical; min-height: 72px; }
+input:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(124, 92, 255, 0.15); }
+.field.has-error input, .field.has-error textarea { border-color: var(--danger); }
+.field-error { color: var(--danger); font-size: 0.82rem; min-height: 0; }
+.field-error:empty { display: none; }
+.hint { color: var(--muted); font-size: 0.8rem; }
+
+.input-wrap { position: relative; }
+.input-wrap input { padding-right: 92px; }
+.input-btn {
+  position: absolute; right: 6px; top: 50%; transform: translateY(-50%); padding: 6px 12px;
+  background: transparent; border: 0; color: var(--muted); font-size: 0.82rem; border-radius: 8px;
+}
+.input-btn:hover { color: var(--text); background: rgba(255, 255, 255, 0.06); }
+.shake { animation: shake 0.4s; }
+@keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+
+.image-field { display: grid; grid-template-columns: 150px 1fr; gap: 14px; align-items: start; }
+.image-field img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--bg); }
+.image-controls { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.image-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* Schalter (Switch) */
+.check { display: flex; align-items: center; gap: 12px; font-weight: 500; cursor: pointer; }
+.check input, .switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+.switch { position: relative; display: inline-block; flex: none; width: 44px; height: 24px; cursor: pointer; }
+.switch > span, .check > .switch {
+  border-radius: 999px;
+}
+.switch > span {
+  position: absolute; inset: 0; background: var(--surface-2); border: 1px solid var(--border-strong);
+  transition: background 0.25s, border-color 0.25s;
+}
+.switch > span::after {
+  content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%;
+  background: #fff; transition: transform 0.25s var(--ease);
+}
+.check input:checked + .switch > span, .switch input:checked + span { background: var(--accent); border-color: var(--accent); }
+.check input:checked + .switch > span::after, .switch input:checked + span::after { transform: translateX(20px); }
+.check input:focus-visible + .switch, .switch input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* ---------- 12. Admin-Dashboard ---------- */
+.dash { padding-top: 56px; }
+.dash-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; margin-bottom: 28px; }
+.dash-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.dash-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin-bottom: 24px; }
+.stat { padding: 18px 20px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--border); }
+.stat span { display: block; color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.1em; }
+.stat strong { font-size: 1.7rem; }
+
+.dash-list { display: flex; flex-direction: column; gap: 10px; }
+.row {
+  display: grid; grid-template-columns: 88px 1fr auto auto auto auto; gap: 16px; align-items: center;
+  padding: 12px 16px 12px 12px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--border);
+  transition: border-color 0.2s, background 0.2s, opacity 0.2s;
+}
+.row:hover { border-color: var(--border-strong); background: var(--surface-2); }
+.row.is-off .row-thumb, .row.is-off .row-main { opacity: 0.5; }
+.row-thumb { width: 88px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; background: var(--bg); }
+.row-main { min-width: 0; }
+.row-main strong { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row-meta { display: block; color: var(--muted); font-size: 0.82rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.status {
+  font-size: 0.74rem; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+  background: rgba(61, 220, 151, 0.12); color: var(--success);
+}
+.status.off { background: rgba(255, 255, 255, 0.06); color: var(--muted); }
+.dash-empty { text-align: center; padding: 48px 20px; border: 1px dashed var(--border-strong); border-radius: var(--radius); color: var(--muted); }
+
+/* ---------- 13. Toasts ---------- */
+.toasts { position: fixed; z-index: 300; right: 20px; bottom: 20px; display: flex; flex-direction: column; gap: 10px; }
+.toast {
+  padding: 12px 18px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border-strong);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5); font-size: 0.92rem; max-width: 340px;
+  border-left: 3px solid var(--accent); animation: pop 0.3s var(--ease);
+}
+.toast.success { border-left-color: var(--success); }
+.toast.error { border-left-color: var(--danger); }
+.toast.out { opacity: 0; transform: translateY(8px); transition: 0.3s; }
+
+/* ---------- 14. Responsive ---------- */
+@media (max-width: 860px) {
+  .burger { display: inline-flex; }
+  .nav-admin { margin-left: 0; }
+  .nav-inner { gap: 12px; }
+  .nav-links {
+    position: absolute; top: var(--nav-h); left: 0; right: 0; margin: 0; padding: 12px 20px 18px;
+    flex-direction: column; background: rgba(10, 11, 15, 0.97); border-bottom: 1px solid var(--border);
+    transform: translateY(-8px); opacity: 0; pointer-events: none; transition: 0.25s var(--ease);
+  }
+  body.nav-open .nav-links { transform: none; opacity: 1; pointer-events: auto; }
+  .nav-links a { padding: 12px 14px; }
+  .about { grid-template-columns: 1fr; gap: 20px; }
+  .section { padding: 64px 0; }
+  .hero { padding: 80px 0 64px; }
+}
+@media (max-width: 640px) {
+  .brand-name { display: none; }
+  .nav-admin { flex: 1; justify-content: flex-end; }
+  .nav-admin .btn { padding: 9px 14px; font-size: 0.85rem; }
+  .search { max-width: none; flex-basis: 100%; }
+  .chips { flex-wrap: nowrap; overflow-x: auto; margin-inline: -20px; padding: 2px 20px 8px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { flex: none; }
+  .grid { grid-template-columns: 1fr; }
+  .field-row { grid-template-columns: 1fr; }
+  .image-field { grid-template-columns: 1fr; }
+  .dialog-form { padding: 20px; }
+  .row { grid-template-columns: 64px 1fr auto; gap: 12px; }
+  .row-thumb { width: 64px; }
+  .row .status { display: none; }
+  .row .row-switch { grid-column: 3; grid-row: 1; }
+  .row .row-edit, .row .row-delete { grid-row: 2; }
+  .row .row-edit { grid-column: 2; justify-self: end; }
+  .row .row-delete { grid-column: 3; }
+  .hero-stats > div { min-width: 0; flex: 1 1 100px; padding: 14px; }
+  .toasts { left: 16px; right: 16px; bottom: 16px; }
+  .toast { max-width: none; }
+}
+
+/* ---------- 15. Reduzierte Bewegung ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+  </style>
 </head>
 <body data-view="public">
   <a class="skip-link" href="#projekte">Zum Inhalt springen</a>
@@ -275,6 +687,970 @@
   </template>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-  <script src="script.js"></script>
+  <script>
+/* =========================================================
+   GAME HUB – script.js
+   Vanilla JavaScript + Supabase als Cloud-Datenbank.
+   Alle Besucher sehen dieselben Projekte, nur du (Admin) darfst ändern.
+
+   Inhalt:
+   1. Konfiguration & Beispieldaten
+   2. Hilfsfunktionen
+   3. Speicher (Supabase)
+   4. Zustand (State)
+   5. UI-Helfer (Toasts, Bestätigungsdialog)
+   6. Öffentlicher Bereich (Filter, Suche, Karten)
+   7. Authentifizierung (Login / Logout)
+   8. Admin-Dashboard
+   9. Projekt-Editor
+   10. Hub-Einstellungen
+   11. Export / Import
+   12. Start (init)
+
+   HINWEIS ZUR SICHERHEIT:
+   Das Passwort steht im Quelltext und ist nur ein einfacher
+   Sichtschutz. Supabase dient hier nur zum Synchronisieren.
+   ========================================================= */
+'use strict';
+
+/* ---------------------------------------------------------
+   1. Konfiguration & Beispieldaten
+   --------------------------------------------------------- */
+// >>> HIER DEINE SUPABASE-DATEN EINTRAGEN (Project Settings → API) <<<
+const SUPABASE_URL = 'https://gvgmwnnfcudxotpnuegi.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_327Lr2vDK4xiaGNeTTIRxA_DrFGpjm3';
+// Einfaches Admin-Passwort (nur Sichtschutz, steht im Quelltext).
+const ADMIN_PASSWORD = 'AaBb1234!1';
+const SESSION_KEY = 'gamehub.admin.session';
+
+// Alte Browser-Speicher-Schlüssel (nur noch für den einmaligen Umzug in die Cloud)
+const LEGACY_KEYS = {
+  projects: 'gamehub.projects.v1',
+  settings: 'gamehub.settings.v1',
+};
+
+// Vorschläge im Kategorie-Feld (eigene Kategorien sind jederzeit möglich)
+const DEFAULT_CATEGORIES = ['Spiel', 'Tool', 'Website', 'Experiment'];
+
+const DEFAULT_SETTINGS = {
+  title: 'Game Hub',
+  tagline: 'Alle meine selbst programmierten Spiele und Websites an einem Ort.',
+  about:
+    'Dieser Hub sammelt meine eigenen Projekte: vom Browserspiel über Tools bis zur ' +
+    'Website. Alles wird von mir selbst entwickelt und laufend erweitert. Stöbere durch ' +
+    'die Sammlung, nutze Suche und Filter und öffne ein Projekt mit einem Klick.',
+};
+
+// Beispielprojekte – Pfade bitte im Admin-Dashboard an deine Ordner anpassen.
+const SAMPLE_PROJECTS = [
+  {
+    id: 'sample-highway6',
+    name: 'HIGHWAY 6',
+    description: 'Rasantes Motorradspiel im Browser: Überhole den Verkehr auf der Autobahn in Ego-Perspektive.',
+    url: 'highway-6/index.html',
+    category: 'Spiel',
+    image: '',
+    active: true,
+    createdAt: 1700000005000,
+  },
+  {
+    id: 'sample-papierbande',
+    name: 'Papierbande',
+    description: 'Handyspiel mit Papiermännchen: Baue deine Base aus, erlebe Abenteuer und bestehe Kämpfe.',
+    url: 'papierbande/index.html',
+    category: 'Spiel',
+    image: '',
+    active: true,
+    createdAt: 1700000004000,
+  },
+  {
+    id: 'sample-lucid',
+    name: 'LUCID',
+    description: 'Bildbearbeitung im Browser mit Lightroom-artigen Reglern und dem Maskottchen Blendling.',
+    url: 'lucid/index.html',
+    category: 'Tool',
+    image: '',
+    active: true,
+    createdAt: 1700000003000,
+  },
+  {
+    id: 'sample-chunkworld',
+    name: 'ChunkWorld',
+    description: 'Pixel-Welt im Stil eines Fabrikspiels, gebaut in Unity mit Chunks, Bäumen und Steinen.',
+    url: '',
+    category: 'Experiment',
+    image: '',
+    active: true,
+    createdAt: 1700000002000,
+  },
+  {
+    id: 'sample-website',
+    name: 'Beispiel-Website',
+    description: 'Platzhalter für eine eigene Website. Bearbeite oder lösche ihn im Admin-Dashboard.',
+    url: 'https://example.com',
+    category: 'Website',
+    image: '',
+    active: true,
+    createdAt: 1700000001000,
+  },
+];
+
+/* ---------------------------------------------------------
+   2. Hilfsfunktionen
+   --------------------------------------------------------- */
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+
+/** Maskiert HTML-Sonderzeichen, damit eingegebene Texte nie als Code laufen. */
+const esc = (value) =>
+  String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+const uid = () => 'p-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+function hashString(str) {
+  let h = 0;
+  for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) >>> 0;
+  return h;
+}
+
+/** Erlaubt nur http(s)-URLs oder relative Pfade. Gibt '' zurück, wenn ungültig. */
+function sanitizeUrl(raw) {
+  const value = String(raw ?? '').trim();
+  if (!value) return '';
+  if (/^[a-z][a-z0-9+.-]*:/i.test(value) || value.startsWith('//')) {
+    try {
+      const u = new URL(value.startsWith('//') ? 'https:' + value : value);
+      return u.protocol === 'http:' || u.protocol === 'https:' ? value : '';
+    } catch {
+      return '';
+    }
+  }
+  return value; // relativer Pfad, z. B. "spiel/index.html"
+}
+
+/** Wie sanitizeUrl, erlaubt zusätzlich eingebettete Bilder (data:image/…). */
+function sanitizeImage(raw) {
+  const value = String(raw ?? '').trim();
+  if (!value) return '';
+  if (/^data:image\/(png|jpe?g|webp|gif|svg\+xml)[;,]/i.test(value)) return value;
+  return sanitizeUrl(value);
+}
+
+/** Erzeugt ein stimmiges Platzhalterbild (Blau/Violett-Verlauf mit Initialen). */
+function placeholderImage(name, category) {
+  const seed = hashString(`${name}|${category}`);
+  const h1 = 225 + (seed % 75); // Blau- bis Violetttöne
+  const h2 = h1 + 35;
+  const initials = ([...String(name)].filter((c) => /[\p{L}\p{N}]/u.test(c)).slice(0, 2).join('') || '?').toUpperCase();
+  const svg =
+    `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 360'>` +
+    `<defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'>` +
+    `<stop offset='0' stop-color='hsl(${h1} 70% 30%)'/><stop offset='1' stop-color='hsl(${h2} 80% 11%)'/></linearGradient></defs>` +
+    `<rect width='640' height='360' fill='url(#g)'/>` +
+    `<g stroke='rgba(255,255,255,.07)' stroke-width='1'>` +
+    Array.from({ length: 12 }, (_, i) => `<path d='M${i * 56} 0V360'/>`).join('') +
+    Array.from({ length: 7 }, (_, i) => `<path d='M0 ${i * 56}H640'/>`).join('') +
+    `</g>` +
+    `<text x='320' y='210' text-anchor='middle' font-family='Segoe UI,Arial,sans-serif' font-size='120' font-weight='800' fill='rgba(255,255,255,.88)'>${esc(initials)}</text>` +
+    `</svg>`;
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+
+const imageFor = (p) => sanitizeImage(p.image) || placeholderImage(p.name, p.category);
+
+/** Bringt jedes Projekt-Objekt in ein sauberes, vollständiges Format. */
+function normalizeProject(p) {
+  if (!p || typeof p !== 'object') return null;
+  const name = String(p.name ?? '').trim();
+  if (!name) return null;
+  return {
+    id: String(p.id || uid()),
+    name: name.slice(0, 60),
+    description: String(p.description ?? '').trim().slice(0, 240),
+    url: sanitizeUrl(p.url),
+    category: String(p.category ?? '').trim().slice(0, 30) || 'Sonstiges',
+    image: sanitizeImage(p.image),
+    active: p.active !== false,
+    createdAt: Number(p.createdAt) || Date.now(),
+  };
+}
+
+/** Skaliert ein hochgeladenes Bild auf 640×360 (zugeschnitten) und gibt eine Data-URL zurück. */
+function fileToThumbnail(file, width = 640, height = 360) {
+  return new Promise((resolve, reject) => {
+    if (!file.type.startsWith('image/')) return reject(new Error('Bitte eine Bilddatei wählen.'));
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Datei konnte nicht gelesen werden.'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('Bild konnte nicht geladen werden.'));
+      img.onload = () => {
+        let sw = img.width, sh = img.height, sx = 0, sy = 0;
+        const target = width / height;
+        if (sw / sh > target) { const nw = sh * target; sx = (sw - nw) / 2; sw = nw; }
+        else { const nh = sw / target; sy = (sh - nh) / 2; sh = nh; }
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        canvas.getContext('2d').drawImage(img, sx, sy, sw, sh, 0, 0, width, height);
+        resolve(canvas.toDataURL('image/jpeg', 0.82));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+/* ---------------------------------------------------------
+   3. Speicher (Supabase)
+   --------------------------------------------------------- */
+let sb = null;
+try {
+  if (window.supabase) sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+} catch (err) {
+  console.error('Supabase-Start fehlgeschlagen:', err);
+}
+
+const toRow = (p) => ({
+  id: p.id,
+  name: p.name,
+  description: p.description,
+  url: p.url,
+  category: p.category,
+  image: p.image,
+  active: p.active,
+  created_at: p.createdAt,
+});
+const fromRow = (r) => normalizeProject({ ...r, createdAt: r.created_at });
+
+async function loadProjects() {
+  const { data, error } = await sb.from('projects').select('*').order('created_at', { ascending: false });
+  if (error) throw error;
+  return data.map(fromRow).filter(Boolean);
+}
+
+async function loadSettings() {
+  const { data, error } = await sb.from('settings').select('*').eq('id', 1).maybeSingle();
+  if (error) throw error;
+  if (!data) return { ...DEFAULT_SETTINGS };
+  return {
+    title: data.title || DEFAULT_SETTINGS.title,
+    tagline: data.tagline || DEFAULT_SETTINGS.tagline,
+    about: data.about || DEFAULT_SETTINGS.about,
+  };
+}
+
+/** Führt eine Supabase-Abfrage aus, zeigt bei Fehlern einen Toast und liefert true/false. */
+async function run(query, failMsg) {
+  const { error } = await query;
+  if (error) {
+    console.error(error);
+    toast(`${failMsg} (${error.message})`, 'error');
+    return false;
+  }
+  return true;
+}
+
+const saveProject = (p) => run(sb.from('projects').upsert(toRow(p)), 'Speichern fehlgeschlagen.');
+const removeProject = (id) => run(sb.from('projects').delete().eq('id', id), 'Löschen fehlgeschlagen.');
+const saveSettings = (settings) => run(sb.from('settings').upsert({ id: 1, ...settings }), 'Speichern fehlgeschlagen.');
+
+async function replaceAllProjects(list) {
+  if (!(await run(sb.from('projects').delete().neq('id', ''), 'Speichern fehlgeschlagen.'))) return false;
+  return list.length ? run(sb.from('projects').insert(list.map(toRow)), 'Speichern fehlgeschlagen.') : true;
+}
+
+/** Sperrt einen Button, solange ein Speichervorgang läuft (verhindert Doppelklicks). */
+async function withBusy(btn, fn) {
+  if (btn) btn.disabled = true;
+  try { return await fn(); } finally { if (btn) btn.disabled = false; }
+}
+
+/** Einmaliger Umzug: Projekte aus dem alten Browser-Speicher in die Cloud hochladen. */
+async function offerLegacyImport() {
+  if (state.projects.length) return;
+  let list = [];
+  let legacySettings = null;
+  try {
+    const raw = localStorage.getItem(LEGACY_KEYS.projects);
+    if (raw) list = JSON.parse(raw).map(normalizeProject).filter(Boolean);
+    const rawS = localStorage.getItem(LEGACY_KEYS.settings);
+    if (rawS) legacySettings = { ...DEFAULT_SETTINGS, ...JSON.parse(rawS) };
+  } catch { /* nichts zu übernehmen */ }
+  if (!list.length) return;
+
+  const ok = await confirmDialog({
+    title: 'Lokale Projekte gefunden',
+    text: `In diesem Browser liegen noch ${list.length} Projekte aus der alten Version. In die Cloud hochladen?`,
+    confirmLabel: 'Hochladen',
+  });
+  if (!ok) return;
+  if (!(await replaceAllProjects(list))) return;
+  state.projects = list;
+  if (legacySettings && (await saveSettings(legacySettings))) state.settings = legacySettings;
+  refreshAll();
+  toast('Projekte in die Cloud übernommen.', 'success');
+}
+
+/* ---------------------------------------------------------
+   4. Zustand (State)
+   --------------------------------------------------------- */
+const state = {
+  projects: [],
+  settings: { ...DEFAULT_SETTINGS },
+  search: '',
+  category: 'Alle',
+  admin: false,
+  view: 'public', // 'public' | 'admin'
+  loading: true,
+};
+
+/* ---------------------------------------------------------
+   5. UI-Helfer
+   --------------------------------------------------------- */
+function toast(message, type = 'info') {
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.textContent = message;
+  $('#toasts').append(el);
+  setTimeout(() => {
+    el.classList.add('out');
+    setTimeout(() => el.remove(), 320);
+  }, 3200);
+}
+
+/** Zeigt einen Bestätigungsdialog und liefert true/false. */
+function confirmDialog({ title, text, confirmLabel = 'Bestätigen' }) {
+  const dlg = $('#confirm-dialog');
+  $('#confirm-title').textContent = title;
+  $('#confirm-text').textContent = text;
+  $('#confirm-ok').textContent = confirmLabel;
+  return new Promise((resolve) => {
+    dlg.addEventListener('close', () => resolve(dlg.returnValue === 'confirm'), { once: true });
+    dlg.returnValue = 'cancel';
+    dlg.showModal();
+  });
+}
+
+const ICON = {
+  lock: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+  arrow: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+  edit: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
+  trash: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>',
+};
+
+/** Zählt eine Zahl sanft hoch (reine Optik). */
+function animateCount(el, to) {
+  const from = Number(el.textContent) || 0;
+  if (from === to || matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = to; return; }
+  const start = performance.now();
+  const duration = 700;
+  const step = (now) => {
+    const t = Math.min(1, (now - start) / duration);
+    el.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - t, 3)));
+    if (t < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+/* ---------------------------------------------------------
+   6. Öffentlicher Bereich
+   --------------------------------------------------------- */
+const activeProjects = () => state.projects.filter((p) => p.active);
+
+function applySettings() {
+  const { title, tagline, about } = state.settings;
+  document.title = `${title} – Meine Spiele & Websites`;
+  $('#brand-name').textContent = title;
+  $('#hero-title').textContent = title;
+  $('#footer-name').textContent = title;
+  $('#hero-tagline').textContent = tagline;
+  $('#about-text').textContent = about;
+}
+
+function renderStats() {
+  const list = activeProjects();
+  animateCount($('#stat-projects'), list.length);
+  animateCount($('#stat-categories'), new Set(list.map((p) => p.category)).size);
+}
+
+function renderChips() {
+  const cats = [...new Set(activeProjects().map((p) => p.category))].sort((a, b) => a.localeCompare(b, 'de'));
+  const all = ['Alle', ...cats];
+  if (!all.includes(state.category)) state.category = 'Alle';
+  $('#chips').innerHTML = all
+    .map((c) => `<button type="button" class="chip${c === state.category ? ' is-active' : ''}" data-cat="${esc(c)}" aria-pressed="${c === state.category}">${esc(c)}</button>`)
+    .join('');
+}
+
+function cardHtml(p, i) {
+  const inner = `
+    <div class="card-media">
+      <img src="${esc(imageFor(p))}" alt="Vorschaubild von ${esc(p.name)}" loading="lazy" data-name="${esc(p.name)}" data-cat="${esc(p.category)}">
+      <span class="badge">${esc(p.category)}</span>
+    </div>
+    <div class="card-body">
+      <h3>${esc(p.name)}</h3>
+      <p>${esc(p.description || 'Keine Beschreibung vorhanden.')}</p>
+      <div class="card-foot">
+        ${p.url ? `<span class="card-open">Öffnen ${ICON.arrow}</span>` : '<span class="card-soon">Bald verfügbar</span>'}
+      </div>
+    </div>`;
+  const style = `style="--i:${Math.min(i, 12)}"`;
+  return p.url
+    ? `<a class="card" ${style} href="${esc(p.url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(p.name)} öffnen">${inner}</a>`
+    : `<article class="card" ${style}>${inner}</article>`;
+}
+
+function renderGrid() {
+  const q = state.search.trim().toLowerCase();
+  const list = activeProjects().filter((p) => {
+    if (state.category !== 'Alle' && p.category !== state.category) return false;
+    if (!q) return true;
+    return [p.name, p.description, p.category].some((t) => t.toLowerCase().includes(q));
+  });
+
+  $('#grid').innerHTML = list.map(cardHtml).join('');
+  $('#result-count').textContent = state.loading
+    ? 'Lade Projekte …'
+    : list.length
+      ? `${list.length} ${list.length === 1 ? 'Projekt' : 'Projekte'}`
+      : '';
+
+  const empty = $('#empty');
+  empty.hidden = state.loading || list.length > 0;
+  if (!list.length) {
+    const noProjects = activeProjects().length === 0;
+    $('#empty-title').textContent = noProjects ? 'Noch keine Projekte' : 'Keine Projekte gefunden';
+    $('#empty-text').textContent = noProjects
+      ? 'Sobald Projekte aktiviert sind, erscheinen sie hier.'
+      : 'Versuche einen anderen Suchbegriff oder eine andere Kategorie.';
+    $('#reset-filters').hidden = noProjects;
+  }
+}
+
+function renderPublic() {
+  applySettings();
+  renderStats();
+  renderChips();
+  renderGrid();
+}
+
+function bindPublicEvents() {
+  $('#search').addEventListener('input', (e) => { state.search = e.target.value; renderGrid(); });
+
+  $('#chips').addEventListener('click', (e) => {
+    const chip = e.target.closest('[data-cat]');
+    if (!chip) return;
+    state.category = chip.dataset.cat;
+    renderChips();
+    renderGrid();
+  });
+
+  $('#reset-filters').addEventListener('click', () => {
+    state.search = '';
+    state.category = 'Alle';
+    $('#search').value = '';
+    renderChips();
+    renderGrid();
+  });
+
+  // Leuchteffekt, der dem Mauszeiger auf der Karte folgt
+  $('#grid').addEventListener('pointermove', (e) => {
+    const card = e.target.closest('.card');
+    if (!card) return;
+    const r = card.getBoundingClientRect();
+    card.style.setProperty('--mx', `${e.clientX - r.left}px`);
+    card.style.setProperty('--my', `${e.clientY - r.top}px`);
+  });
+
+  // Fehlerhafte Bild-URLs durch Platzhalter ersetzen (error bubbelt nicht → capture)
+  document.addEventListener('error', (e) => {
+    const img = e.target;
+    if (!(img instanceof HTMLImageElement) || !img.dataset.name || img.dataset.fallback) return;
+    img.dataset.fallback = '1';
+    img.src = placeholderImage(img.dataset.name, img.dataset.cat || '');
+  }, true);
+
+  // Mobile Navigation
+  const setNav = (open) => {
+    document.body.classList.toggle('nav-open', open);
+    $('#burger').setAttribute('aria-expanded', String(open));
+  };
+  $('#burger').addEventListener('click', () => setNav(!document.body.classList.contains('nav-open')));
+  $('#nav-links').addEventListener('click', (e) => {
+    if (!e.target.closest('a')) return;
+    setNav(false);
+    if (state.view === 'admin') setView('public'); // Navigation führt zurück zum Hub
+  });
+  $('.brand').addEventListener('click', () => { setNav(false); if (state.view === 'admin') setView('public'); });
+}
+
+/* ---------------------------------------------------------
+   7. Authentifizierung
+   --------------------------------------------------------- */
+let failedAttempts = 0;
+let lockedUntil = 0;
+
+function renderNavControls() {
+  const box = $('#nav-admin');
+  if (!state.admin) {
+    box.innerHTML = `<button type="button" class="btn btn-outline" data-nav="login">${ICON.lock}<span>Admin</span></button>`;
+    return;
+  }
+  box.innerHTML =
+    `<button type="button" class="btn btn-outline" data-nav="toggle-view">${state.view === 'admin' ? 'Hub ansehen' : 'Dashboard'}</button>` +
+    `<button type="button" class="btn btn-ghost" data-nav="logout">Abmelden</button>`;
+}
+
+function setView(view) {
+  state.view = view;
+  document.body.dataset.view = view;
+  $('#public-view').hidden = view === 'admin';
+  $('#admin-root').hidden = view !== 'admin';
+  renderNavControls();
+  window.scrollTo({ top: 0 });
+}
+
+function openLogin() {
+  $('#login-form').reset();
+  $('#login-error').textContent = '';
+  $('#login-password').type = 'password';
+  $('#toggle-password').textContent = 'Anzeigen';
+  $('#login-dialog').showModal();
+  $('#login-password').focus();
+}
+
+async function handleLogin(e) {
+  e.preventDefault();
+  const error = $('#login-error');
+  const remaining = Math.ceil((lockedUntil - Date.now()) / 1000);
+  if (remaining > 0) { error.textContent = `Zu viele Versuche. Bitte warte ${remaining} Sekunden.`; return; }
+
+  if ($('#login-password').value === ADMIN_PASSWORD) {
+    failedAttempts = 0;
+    try { sessionStorage.setItem(SESSION_KEY, '1'); } catch { /* ignorieren */ }
+    $('#login-dialog').close();
+    await enterAdmin();
+    toast('Erfolgreich angemeldet.', 'success');
+  } else {
+    failedAttempts++;
+    if (failedAttempts >= 3) { lockedUntil = Date.now() + 10000; failedAttempts = 0; }
+    error.textContent = 'Falsches Passwort.';
+    const form = $('#login-form');
+    form.classList.remove('shake');
+    void form.offsetWidth; // Animation neu starten
+    form.classList.add('shake');
+    $('#login-password').select();
+  }
+}
+
+async function enterAdmin() {
+  state.admin = true;
+  // Als Admin auch inaktive Projekte laden (Besucher sehen nur aktive)
+  try { state.projects = await loadProjects(); } catch (err) { toast('Projekte konnten nicht geladen werden.', 'error'); }
+  mountAdmin();
+  setView('admin');
+  refreshAll();
+  offerLegacyImport();
+}
+
+async function logout() {
+  try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignorieren */ }
+  state.admin = false;
+  unmountAdmin();
+  setView('public');
+  renderPublic();
+  toast('Abgemeldet.');
+}
+
+function bindAuthEvents() {
+  $('#nav-admin').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-nav]');
+    if (!btn) return;
+    document.body.classList.remove('nav-open');
+    if (btn.dataset.nav === 'login') openLogin();
+    if (btn.dataset.nav === 'logout') logout();
+    if (btn.dataset.nav === 'toggle-view') setView(state.view === 'admin' ? 'public' : 'admin');
+  });
+  $('#login-form').addEventListener('submit', handleLogin);
+  $('#toggle-password').addEventListener('click', () => {
+    const input = $('#login-password');
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    $('#toggle-password').textContent = show ? 'Verbergen' : 'Anzeigen';
+  });
+}
+
+/* ---------------------------------------------------------
+   8. Admin-Dashboard
+   Der Admin-Code liegt in <template>-Tags und wird erst nach
+   erfolgreicher Anmeldung in die Seite eingefügt.
+   --------------------------------------------------------- */
+function mountAdmin() {
+  if ($('#dashboard')) return;
+  $('#admin-root').append($('#tpl-dashboard').content.cloneNode(true));
+  document.body.append($('#tpl-dialogs').content.cloneNode(true));
+  bindAdminEvents();
+}
+
+function unmountAdmin() {
+  $('#admin-root').replaceChildren();
+  $$('[data-admin-dialog]').forEach((d) => { if (d.open) d.close(); d.remove(); });
+}
+
+function renderDashboard() {
+  const list = $('#dash-list');
+  if (!list) return;
+  const total = state.projects.length;
+  const active = state.projects.filter((p) => p.active).length;
+  $('#dash-stats').innerHTML = [
+    ['Projekte gesamt', total],
+    ['Aktiv', active],
+    ['Inaktiv', total - active],
+    ['Kategorien', new Set(state.projects.map((p) => p.category)).size],
+  ].map(([label, n]) => `<div class="stat"><span>${label}</span><strong>${n}</strong></div>`).join('');
+
+  if (!total) {
+    list.innerHTML = '<div class="dash-empty">Noch keine Projekte. Lege mit „+ Neues Projekt“ los.</div>';
+    return;
+  }
+  list.innerHTML = state.projects.map((p) => `
+    <div class="row${p.active ? '' : ' is-off'}" data-id="${esc(p.id)}">
+      <img class="row-thumb" src="${esc(imageFor(p))}" alt="" loading="lazy" data-name="${esc(p.name)}" data-cat="${esc(p.category)}">
+      <div class="row-main">
+        <strong>${esc(p.name)}</strong>
+        <span class="row-meta">${esc(p.category)} · ${esc(p.url || 'keine URL')}</span>
+      </div>
+      <span class="status${p.active ? '' : ' off'}">${p.active ? 'Aktiv' : 'Inaktiv'}</span>
+      <label class="switch row-switch" title="${p.active ? 'Deaktivieren' : 'Aktivieren'}">
+        <input type="checkbox" data-action="toggle" ${p.active ? 'checked' : ''} aria-label="${esc(p.name)} aktiv">
+        <span></span>
+      </label>
+      <button type="button" class="icon-btn row-edit" data-action="edit" aria-label="${esc(p.name)} bearbeiten" title="Bearbeiten">${ICON.edit}</button>
+      <button type="button" class="icon-btn danger row-delete" data-action="delete" aria-label="${esc(p.name)} löschen" title="Löschen">${ICON.trash}</button>
+    </div>`).join('');
+}
+
+/** Rendert nach jeder Änderung Dashboard und öffentliche Ansicht neu. */
+function refreshAll() {
+  renderDashboard();
+  renderPublic();
+}
+
+function bindAdminEvents() {
+  const root = $('#dashboard');
+
+  root.addEventListener('click', async (e) => {
+    const btn = e.target.closest('[data-action]');
+    if (!btn || btn.dataset.action === 'toggle') return;
+    const action = btn.dataset.action;
+    const id = btn.closest('.row')?.dataset.id;
+
+    if (action === 'new') openEditor(null);
+    if (action === 'edit') openEditor(id);
+    if (action === 'settings') openSettings();
+    if (action === 'export') exportData();
+    if (action === 'import') $('#import-file').click();
+    if (action === 'delete') deleteProject(id);
+    if (action === 'reset') {
+      const ok = await confirmDialog({
+        title: 'Beispieldaten laden?',
+        text: 'Alle aktuellen Projekte werden durch die Beispielprojekte ersetzt.',
+        confirmLabel: 'Ersetzen',
+      });
+      if (!ok) return;
+      const samples = SAMPLE_PROJECTS.map((p) => ({ ...p }));
+      if (await withBusy(btn, () => replaceAllProjects(samples))) {
+        state.projects = samples;
+        refreshAll();
+        toast('Beispielprojekte geladen.', 'success');
+      }
+    }
+  });
+
+  // Aktivieren / Deaktivieren
+  root.addEventListener('change', async (e) => {
+    if (e.target.dataset.action !== 'toggle') return;
+    const project = state.projects.find((p) => p.id === e.target.closest('.row').dataset.id);
+    if (!project) return;
+    const active = e.target.checked;
+    if (await saveProject({ ...project, active })) {
+      project.active = active;
+      toast(`„${project.name}“ ist jetzt ${active ? 'aktiv' : 'inaktiv'}.`, 'success');
+    }
+    refreshAll();
+  });
+
+  $('#import-file').addEventListener('change', importData);
+  bindEditorEvents();
+  bindSettingsEvents();
+}
+
+async function deleteProject(id) {
+  const project = state.projects.find((p) => p.id === id);
+  if (!project) return;
+  const ok = await confirmDialog({
+    title: 'Projekt löschen?',
+    text: `„${project.name}“ wird endgültig entfernt. Das kann nicht rückgängig gemacht werden.`,
+    confirmLabel: 'Löschen',
+  });
+  if (!ok) return;
+  if (await removeProject(id)) {
+    state.projects = state.projects.filter((p) => p.id !== id);
+    refreshAll();
+    toast('Projekt gelöscht.', 'success');
+  }
+}
+
+/* ---------------------------------------------------------
+   9. Projekt-Editor (Hinzufügen & Bearbeiten)
+   --------------------------------------------------------- */
+let editingId = null;
+let pendingImage = '';
+
+function updatePreview() {
+  const name = $('#f-name').value.trim() || 'Neu';
+  const category = $('#f-category').value.trim() || 'Sonstiges';
+  $('#f-preview').src = sanitizeImage(pendingImage) || placeholderImage(name, category);
+}
+
+function clearErrors() {
+  $$('[data-error]', $('#editor-form')).forEach((el) => { el.textContent = ''; el.closest('.field')?.classList.remove('has-error'); });
+}
+
+function setError(key, message) {
+  const el = $(`[data-error="${key}"]`, $('#editor-form'));
+  if (!el) return;
+  el.textContent = message;
+  el.closest('.field')?.classList.add('has-error');
+}
+
+function openEditor(id) {
+  const project = id ? state.projects.find((p) => p.id === id) : null;
+  editingId = project ? project.id : null;
+  pendingImage = project?.image || '';
+  clearErrors();
+
+  const cats = [...new Set([...DEFAULT_CATEGORIES, ...state.projects.map((p) => p.category)])];
+  $('#category-list').innerHTML = cats.map((c) => `<option value="${esc(c)}"></option>`).join('');
+
+  $('#editor-title').textContent = project ? 'Projekt bearbeiten' : 'Neues Projekt';
+  $('#f-name').value = project?.name || '';
+  $('#f-category').value = project?.category || '';
+  $('#f-url').value = project?.url || '';
+  $('#f-description').value = project?.description || '';
+  $('#f-image').value = pendingImage.startsWith('data:') ? '' : pendingImage;
+  $('#f-image').placeholder = pendingImage.startsWith('data:') ? 'Hochgeladenes Bild aktiv' : 'Bild-URL (optional)';
+  $('#f-active').checked = project ? project.active : true;
+  updatePreview();
+  $('#editor-dialog').showModal();
+  $('#f-name').focus();
+}
+
+function bindEditorEvents() {
+  $('#f-name').addEventListener('input', updatePreview);
+  $('#f-category').addEventListener('input', updatePreview);
+
+  $('#f-image').addEventListener('input', (e) => {
+    pendingImage = e.target.value.trim();
+    updatePreview();
+  });
+
+  $('#f-file').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      pendingImage = await fileToThumbnail(file);
+      $('#f-image').value = '';
+      $('#f-image').placeholder = 'Hochgeladenes Bild aktiv';
+      updatePreview();
+    } catch (err) {
+      setError('image', err.message);
+    }
+  });
+
+  $('#f-clear-image').addEventListener('click', () => {
+    pendingImage = '';
+    $('#f-image').value = '';
+    $('#f-image').placeholder = 'Bild-URL (optional)';
+    updatePreview();
+  });
+
+  $('#editor-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    clearErrors();
+
+    const name = $('#f-name').value.trim();
+    const urlRaw = $('#f-url').value.trim();
+    const url = sanitizeUrl(urlRaw);
+    let valid = true;
+
+    if (!name) { setError('name', 'Bitte einen Namen eingeben.'); valid = false; }
+    if (urlRaw && !url) { setError('url', 'Bitte eine gültige https://-URL oder einen relativen Pfad angeben.'); valid = false; }
+    if (pendingImage && !sanitizeImage(pendingImage)) { setError('image', 'Ungültige Bild-URL.'); valid = false; }
+    if (!valid) return;
+
+    const data = {
+      name,
+      url,
+      category: $('#f-category').value.trim() || 'Sonstiges',
+      description: $('#f-description').value.trim(),
+      image: sanitizeImage(pendingImage),
+      active: $('#f-active').checked,
+    };
+
+    const existing = editingId ? state.projects.find((p) => p.id === editingId) : null;
+    const project = existing
+      ? normalizeProject({ ...existing, ...data })
+      : normalizeProject({ ...data, id: uid(), createdAt: Date.now() });
+
+    if (await withBusy(e.submitter, () => saveProject(project))) {
+      if (existing) Object.assign(existing, project);
+      else state.projects.unshift(project);
+      refreshAll();
+      $('#editor-dialog').close();
+      toast(existing ? 'Änderungen gespeichert.' : 'Projekt hinzugefügt.', 'success');
+    }
+  });
+}
+
+/* ---------------------------------------------------------
+   10. Hub-Einstellungen
+   --------------------------------------------------------- */
+function openSettings() {
+  $('#s-title').value = state.settings.title;
+  $('#s-tagline').value = state.settings.tagline;
+  $('#s-about').value = state.settings.about;
+  $('#settings-dialog').showModal();
+}
+
+function bindSettingsEvents() {
+  $('#settings-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const settings = {
+      title: $('#s-title').value.trim() || DEFAULT_SETTINGS.title,
+      tagline: $('#s-tagline').value.trim() || DEFAULT_SETTINGS.tagline,
+      about: $('#s-about').value.trim() || DEFAULT_SETTINGS.about,
+    };
+    if (await withBusy(e.submitter, () => saveSettings(settings))) {
+      state.settings = settings;
+      applySettings();
+      $('#settings-dialog').close();
+      toast('Einstellungen gespeichert.', 'success');
+    }
+  });
+}
+
+/* ---------------------------------------------------------
+   11. Export / Import
+   Die Daten liegen in Supabase. Export/Import dient als
+   zusätzliches Backup als JSON-Datei.
+   --------------------------------------------------------- */
+function exportData() {
+  const payload = { app: 'game-hub', version: 1, exportedAt: new Date().toISOString(), settings: state.settings, projects: state.projects };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `game-hub-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  toast('Export erstellt.', 'success');
+}
+
+async function importData(e) {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  try {
+    const json = JSON.parse(await file.text());
+    const list = Array.isArray(json) ? json : json.projects;
+    if (!Array.isArray(list)) throw new Error('Format nicht erkannt.');
+    const projects = list.map(normalizeProject).filter(Boolean);
+
+    const ok = await confirmDialog({
+      title: 'Daten importieren?',
+      text: `${projects.length} Projekte werden importiert und ersetzen die aktuellen Projekte.`,
+      confirmLabel: 'Importieren',
+    });
+    if (!ok) return;
+
+    let settings = null;
+    if (json.settings && typeof json.settings === 'object') {
+      settings = {
+        title: String(json.settings.title || DEFAULT_SETTINGS.title).slice(0, 30),
+        tagline: String(json.settings.tagline || DEFAULT_SETTINGS.tagline).slice(0, 160),
+        about: String(json.settings.about || DEFAULT_SETTINGS.about).slice(0, 500),
+      };
+    }
+    if (!(await replaceAllProjects(projects))) return;
+    if (settings && (await saveSettings(settings))) state.settings = settings;
+    state.projects = projects;
+    refreshAll();
+    toast('Import abgeschlossen.', 'success');
+  } catch (err) {
+    toast('Import fehlgeschlagen: ' + err.message, 'error');
+  }
+}
+
+/* ---------------------------------------------------------
+   12. Start
+   --------------------------------------------------------- */
+async function init() {
+  $('#year').textContent = new Date().getFullYear();
+
+  bindPublicEvents();
+  bindAuthEvents();
+
+  // Dialoge: Schließen-Buttons und Klick auf den Hintergrund
+  document.addEventListener('click', (e) => {
+    const closeBtn = e.target.closest('[data-close]');
+    if (closeBtn) closeBtn.closest('dialog')?.close();
+    else if (e.target instanceof HTMLDialogElement && e.target.open) e.target.close();
+  });
+
+  // Admin-Button zuerst zeichnen, damit er nie fehlt (auch wenn danach etwas schiefgeht)
+  renderNavControls();
+  try { renderPublic(); } catch (err) { console.error(err); }
+
+  if (!sb || SUPABASE_URL.includes('DEIN-PROJEKT')) {
+    state.loading = false;
+    renderPublic();
+    toast('Supabase ist noch nicht eingerichtet. Trage URL und Key in script.js ein.', 'error');
+    return;
+  }
+
+  try {
+    // Ist der Admin in dieser Browser-Sitzung noch angemeldet?
+    let isAdmin = false;
+    try { isAdmin = sessionStorage.getItem(SESSION_KEY) === '1'; } catch { /* ignorieren */ }
+
+    const [settings, projects] = await Promise.all([loadSettings(), loadProjects()]);
+    state.settings = settings;
+    state.projects = projects;
+    state.loading = false;
+    renderPublic();
+
+    if (isAdmin) {
+      state.admin = true;
+      mountAdmin();
+      renderDashboard();
+      renderNavControls();
+      offerLegacyImport();
+    }
+  } catch (err) {
+    console.error(err);
+    state.loading = false;
+    renderPublic();
+    toast('Projekte konnten nicht geladen werden. Bitte Seite neu laden.', 'error');
+  }
+}
+
+document.addEventListener('DOMContentLoaded', init);
+
+  </script>
 </body>
 </html>
