@@ -18,9 +18,8 @@
    12. Start (init)
 
    HINWEIS ZUR SICHERHEIT:
-   Der anon-Key unten darf öffentlich sein. Geschützt wird alles
-   durch die Row-Level-Security-Regeln (siehe supabase-setup.sql).
-   Dein Passwort steht NICHT mehr im Code, es liegt bei Supabase.
+   Das Passwort steht im Quelltext und ist nur ein einfacher
+   Sichtschutz. Supabase dient hier nur zum Synchronisieren.
    ========================================================= */
 'use strict';
 
@@ -30,8 +29,9 @@
 // >>> HIER DEINE SUPABASE-DATEN EINTRAGEN (Project Settings → API) <<<
 const SUPABASE_URL = 'https://gvgmwnnfcudxotpnuegi.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_327Lr2vDK4xiaGNeTTIRxA_DrFGpjm3';
-// Die E-Mail des Admin-Users, den du in Supabase unter Authentication angelegt hast.
-const ADMIN_EMAIL = 'keyofmister1@gmail.com';
+// Einfaches Admin-Passwort (nur Sichtschutz, steht im Quelltext).
+const ADMIN_PASSWORD = 'AaBb1234!1';
+const SESSION_KEY = 'gamehub.admin.session';
 
 // Alte Browser-Speicher-Schlüssel (nur noch für den einmaligen Umzug in die Cloud)
 const LEGACY_KEYS = {
@@ -534,18 +534,9 @@ async function handleLogin(e) {
   const remaining = Math.ceil((lockedUntil - Date.now()) / 1000);
   if (remaining > 0) { error.textContent = `Zu viele Versuche. Bitte warte ${remaining} Sekunden.`; return; }
 
-  if (!sb) { error.textContent = 'Supabase konnte nicht geladen werden.'; return; }
-
-  const submit = $('#login-submit');
-  submit.disabled = true;
-  const { error: authError } = await sb.auth.signInWithPassword({
-    email: ADMIN_EMAIL,
-    password: $('#login-password').value,
-  });
-  submit.disabled = false;
-
-  if (!authError) {
+  if ($('#login-password').value === ADMIN_PASSWORD) {
     failedAttempts = 0;
+    try { sessionStorage.setItem(SESSION_KEY, '1'); } catch { /* ignorieren */ }
     $('#login-dialog').close();
     await enterAdmin();
     toast('Erfolgreich angemeldet.', 'success');
@@ -572,9 +563,8 @@ async function enterAdmin() {
 }
 
 async function logout() {
-  await sb.auth.signOut();
+  try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignorieren */ }
   state.admin = false;
-  state.projects = state.projects.filter((p) => p.active);
   unmountAdmin();
   setView('public');
   renderPublic();
@@ -940,9 +930,9 @@ async function init() {
   }
 
   try {
-    // Ist der Admin noch angemeldet? (Supabase merkt sich die Sitzung selbst)
-    const { data } = await sb.auth.getSession();
-    const isAdmin = data.session?.user?.email === ADMIN_EMAIL;
+    // Ist der Admin in dieser Browser-Sitzung noch angemeldet?
+    let isAdmin = false;
+    try { isAdmin = sessionStorage.getItem(SESSION_KEY) === '1'; } catch { /* ignorieren */ }
 
     const [settings, projects] = await Promise.all([loadSettings(), loadProjects()]);
     state.settings = settings;
