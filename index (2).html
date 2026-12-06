@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Game Hub</title>
+  <meta name="description" content="Mein persönlicher Game Hub: alle selbst programmierten Spiele und Websites an einem Ort.">
+  <meta name="theme-color" content="#0a0b0f">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%237c5cff'/%3E%3Cstop offset='1' stop-color='%233b82f6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E%3Cpath d='M9 12h14v8H9z' fill='none' stroke='white' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-view="public">
+  <a class="skip-link" href="#projekte">Zum Inhalt springen</a>
+
+  <!-- =====================  NAVIGATION  ===================== -->
+  <header class="nav" id="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="#start" aria-label="Zur Startseite">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="10" rx="3"/><path d="M8 10v4M6 12h4"/><circle cx="15.5" cy="11" r=".6" fill="currentColor"/><circle cx="17.5" cy="13" r=".6" fill="currentColor"/></svg>
+        </span>
+        <span class="brand-name" id="brand-name">Game Hub</span>
+      </a>
+
+      <nav class="nav-links" id="nav-links" aria-label="Hauptnavigation">
+        <a href="#start">Start</a>
+        <a href="#projekte">Projekte</a>
+        <a href="#about">Über</a>
+      </nav>
+
+      <!-- Wird per JavaScript befüllt (Login-Button bzw. Admin-Steuerung) -->
+      <div class="nav-admin" id="nav-admin"></div>
+
+      <button class="burger" id="burger" aria-label="Menü öffnen" aria-expanded="false" aria-controls="nav-links">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- =====================  ÖFFENTLICHER BEREICH  ===================== -->
+    <div id="public-view">
+
+      <!-- Hero -->
+      <section class="hero" id="start">
+        <div class="hero-bg" aria-hidden="true">
+          <span class="orb orb-1"></span>
+          <span class="orb orb-2"></span>
+        </div>
+        <div class="container hero-inner">
+          <p class="eyebrow">Willkommen</p>
+          <h1>Willkommen im <span class="grad-text" id="hero-title">Game Hub</span></h1>
+          <p class="hero-lead" id="hero-tagline">Alle meine selbst programmierten Spiele und Websites an einem Ort.</p>
+          <div class="hero-cta">
+            <a class="btn btn-primary" href="#projekte">Projekte entdecken</a>
+            <a class="btn btn-ghost" href="#about">Mehr erfahren</a>
+          </div>
+          <dl class="hero-stats">
+            <div><dt>Projekte</dt><dd id="stat-projects">0</dd></div>
+            <div><dt>Kategorien</dt><dd id="stat-categories">0</dd></div>
+            <div><dt>Eigenentwicklung</dt><dd>100&nbsp;%</dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <!-- Projektübersicht -->
+      <section class="section" id="projekte">
+        <div class="container">
+          <div class="section-head">
+            <p class="eyebrow">Sammlung</p>
+            <h2>Projekte</h2>
+          </div>
+
+          <div class="toolbar">
+            <label class="search" for="search">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <input id="search" type="search" placeholder="Projekte durchsuchen …" autocomplete="off" aria-label="Projekte durchsuchen">
+            </label>
+            <div class="chips" id="chips" role="group" aria-label="Nach Kategorie filtern"></div>
+          </div>
+
+          <p class="result-count" id="result-count" aria-live="polite"></p>
+          <div class="grid" id="grid"></div>
+
+          <div class="empty" id="empty" hidden>
+            <div class="empty-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M8.5 11h5"/></svg>
+            </div>
+            <h3 id="empty-title">Keine Projekte gefunden</h3>
+            <p id="empty-text">Versuche einen anderen Suchbegriff oder eine andere Kategorie.</p>
+            <button class="btn btn-ghost" id="reset-filters" type="button">Filter zurücksetzen</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Über -->
+      <section class="section section-alt" id="about">
+        <div class="container about">
+          <div>
+            <p class="eyebrow">Über den Hub</p>
+            <h2>Gebaut, nicht gekauft</h2>
+          </div>
+          <p class="about-text" id="about-text"></p>
+        </div>
+      </section>
+    </div>
+
+    <!-- Hier wird nach der Anmeldung das Admin-Dashboard eingefügt -->
+    <div id="admin-root" hidden></div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>© <span id="year"></span> <span id="footer-name">Game Hub</span></span>
+      <span class="muted">Alle Projekte werden in der Cloud gespeichert.</span>
+    </div>
+  </footer>
+
+  <!-- =====================  LOGIN-DIALOG  ===================== -->
+  <dialog id="login-dialog" aria-labelledby="login-title">
+    <form class="dialog-form" id="login-form" novalidate>
+      <div class="dialog-head">
+        <div>
+          <h2 id="login-title">Admin-Login</h2>
+          <p class="muted">Melde dich an, um Projekte zu verwalten.</p>
+        </div>
+        <button class="icon-btn" type="button" data-close aria-label="Schließen">✕</button>
+      </div>
+      <div class="field">
+        <label for="login-password">Passwort</label>
+        <div class="input-wrap">
+          <input id="login-password" type="password" autocomplete="current-password" required>
+          <button class="input-btn" type="button" id="toggle-password" aria-label="Passwort anzeigen">Anzeigen</button>
+        </div>
+        <p class="field-error" id="login-error" role="alert"></p>
+      </div>
+      <div class="dialog-actions">
+        <button class="btn btn-ghost" type="button" data-close>Abbrechen</button>
+        <button class="btn btn-primary" type="submit" id="login-submit">Anmelden</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- =====================  BESTÄTIGUNGS-DIALOG  ===================== -->
+  <dialog id="confirm-dialog" aria-labelledby="confirm-title">
+    <form class="dialog-form" method="dialog">
+      <div class="dialog-head">
+        <h2 id="confirm-title">Bist du sicher?</h2>
+      </div>
+      <p class="muted" id="confirm-text"></p>
+      <div class="dialog-actions">
+        <button class="btn btn-ghost" value="cancel">Abbrechen</button>
+        <button class="btn btn-danger" value="confirm" id="confirm-ok">Bestätigen</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <!-- =====================  ADMIN-VORLAGEN  =====================
+       Diese Templates sind inaktiv und landen erst nach erfolgreicher
+       Anmeldung im DOM. Beim Abmelden werden sie wieder entfernt. -->
+  <template id="tpl-dashboard">
+    <section class="section dash" id="dashboard" aria-labelledby="dash-title">
+      <div class="container">
+        <div class="dash-head">
+          <div>
+            <p class="eyebrow">Admin</p>
+            <h2 id="dash-title">Dashboard</h2>
+            <p class="muted">Verwalte alle Projekte deines Hubs.</p>
+          </div>
+          <div class="dash-actions">
+            <button class="btn btn-primary" data-action="new" type="button">+ Neues Projekt</button>
+            <button class="btn btn-ghost" data-action="settings" type="button">Einstellungen</button>
+            <button class="btn btn-ghost" data-action="export" type="button">Export</button>
+            <button class="btn btn-ghost" data-action="import" type="button">Import</button>
+            <button class="btn btn-ghost" data-action="reset" type="button">Beispieldaten</button>
+          </div>
+        </div>
+        <div class="dash-stats" id="dash-stats"></div>
+        <div class="dash-list" id="dash-list"></div>
+        <input type="file" id="import-file" accept="application/json,.json" hidden>
+      </div>
+    </section>
+  </template>
+
+  <template id="tpl-dialogs">
+    <!-- Projekt hinzufügen / bearbeiten -->
+    <dialog id="editor-dialog" data-admin-dialog aria-labelledby="editor-title">
+      <form class="dialog-form" id="editor-form" novalidate>
+        <div class="dialog-head">
+          <h2 id="editor-title">Neues Projekt</h2>
+          <button class="icon-btn" type="button" data-close aria-label="Schließen">✕</button>
+        </div>
+
+        <div class="field">
+          <label for="f-name">Projektname *</label>
+          <input id="f-name" name="name" type="text" maxlength="60" required>
+          <p class="field-error" data-error="name"></p>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="f-category">Kategorie</label>
+            <input id="f-category" name="category" type="text" maxlength="30" list="category-list" placeholder="z. B. Spiel">
+            <datalist id="category-list"></datalist>
+          </div>
+          <div class="field">
+            <label for="f-url">Projekt-URL</label>
+            <input id="f-url" name="url" type="text" placeholder="https://… oder spiel/index.html">
+            <p class="field-error" data-error="url"></p>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="f-description">Beschreibung</label>
+          <textarea id="f-description" name="description" rows="3" maxlength="240"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="f-image">Vorschaubild</label>
+          <div class="image-field">
+            <img id="f-preview" alt="Vorschau des Projektbildes">
+            <div class="image-controls">
+              <input id="f-image" name="imageUrl" type="text" placeholder="Bild-URL (optional)">
+              <div class="image-buttons">
+                <label class="btn btn-ghost btn-sm" for="f-file">Bild hochladen</label>
+                <input id="f-file" type="file" accept="image/*" hidden>
+                <button class="btn btn-ghost btn-sm" type="button" id="f-clear-image">Zurücksetzen</button>
+              </div>
+              <p class="hint">Ohne Bild wird automatisch ein Platzhalter erzeugt. Hochgeladene Bilder werden verkleinert gespeichert.</p>
+            </div>
+          </div>
+          <p class="field-error" data-error="image"></p>
+        </div>
+
+        <label class="check">
+          <input type="checkbox" name="active" id="f-active" checked>
+          <span class="switch"><span></span></span>
+          <span>Projekt ist aktiv (öffentlich sichtbar)</span>
+        </label>
+
+        <div class="dialog-actions">
+          <button class="btn btn-ghost" type="button" data-close>Abbrechen</button>
+          <button class="btn btn-primary" type="submit">Speichern</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Hub-Einstellungen -->
+    <dialog id="settings-dialog" data-admin-dialog aria-labelledby="settings-title">
+      <form class="dialog-form" id="settings-form" novalidate>
+        <div class="dialog-head">
+          <h2 id="settings-title">Hub-Einstellungen</h2>
+          <button class="icon-btn" type="button" data-close aria-label="Schließen">✕</button>
+        </div>
+        <div class="field">
+          <label for="s-title">Name des Hubs</label>
+          <input id="s-title" name="title" type="text" maxlength="30" required>
+        </div>
+        <div class="field">
+          <label for="s-tagline">Begrüßungstext</label>
+          <textarea id="s-tagline" name="tagline" rows="2" maxlength="160"></textarea>
+        </div>
+        <div class="field">
+          <label for="s-about">Text im Bereich „Über“</label>
+          <textarea id="s-about" name="about" rows="4" maxlength="500"></textarea>
+        </div>
+        <div class="dialog-actions">
+          <button class="btn btn-ghost" type="button" data-close>Abbrechen</button>
+          <button class="btn btn-primary" type="submit">Speichern</button>
+        </div>
+      </form>
+    </dialog>
+  </template>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
