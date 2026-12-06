@@ -686,7 +686,7 @@ input:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 4px
     </dialog>
   </template>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
   <script>
 /* =========================================================
    GAME HUB – script.js
@@ -1645,7 +1645,7 @@ async function init() {
     console.error(err);
     state.loading = false;
     renderPublic();
-    toast('Projekte konnten nicht geladen werden. Bitte Seite neu laden.', 'error');
+    toast('Laden fehlgeschlagen: ' + (err?.message || err?.code || 'unbekannter Fehler'), 'error');
   }
 }
 
