@@ -214,9 +214,12 @@ function fileToThumbnail(file, width = 640, height = 360) {
 /* ---------------------------------------------------------
    3. Speicher (Supabase)
    --------------------------------------------------------- */
-const sb = window.supabase
-  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-  : null;
+let sb = null;
+try {
+  if (window.supabase) sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+} catch (err) {
+  console.error('Supabase-Start fehlgeschlagen:', err);
+}
 
 const toRow = (p) => ({
   id: p.id,
@@ -919,8 +922,9 @@ async function init() {
     else if (e.target instanceof HTMLDialogElement && e.target.open) e.target.close();
   });
 
-  renderPublic();
+  // Admin-Button zuerst zeichnen, damit er nie fehlt (auch wenn danach etwas schiefgeht)
   renderNavControls();
+  try { renderPublic(); } catch (err) { console.error(err); }
 
   if (!sb || SUPABASE_URL.includes('DEIN-PROJEKT')) {
     state.loading = false;
